@@ -435,6 +435,7 @@ pub fn assert_f64_conversions<T: RealField>(
 /// Panics if any of the `f64` interoperability operations on `lhs`/`rhs` don't match their
 /// expected result.
 #[allow(
+    clippy::float_cmp,
     clippy::op_ref,
     clippy::similar_names,
     clippy::too_many_arguments,

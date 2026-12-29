@@ -5,7 +5,7 @@ use linalg_traits::{Mat, Matrix};
 use nalgebra::{DMatrix, SMatrix};
 #[cfg(feature = "ndarray")]
 use ndarray::Array2;
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 #[test]
 fn test_mat() {

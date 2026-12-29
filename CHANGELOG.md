@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+
+1. Updated minimum supported Rust version from `1.86` to `1.89` (required by `nalgebra` `0.35.0`).
+1. Updated `numtest` dev dependency from `0.5.0` to `0.8.0`.
+
 ## 0.22.0
 
 1. Added `RowVector` trait and implemented for `Vec`, `nalgebra`, `ndarray`, and `faer` types.

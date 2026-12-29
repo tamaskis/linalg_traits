@@ -5,7 +5,7 @@ use linalg_traits::{RealField, Vector};
 use nalgebra::{DVector, SVector, dvector};
 #[cfg(feature = "ndarray")]
 use ndarray::{Array1, array};
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 // Helper function.
 fn dvector_f64_test_helper<R: RealField, V: Vector<R>>(x: V) -> V::DVectorf64 {

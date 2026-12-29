@@ -5,7 +5,7 @@ use linalg_traits::{Mat, Matrix};
 use nalgebra::{DMatrix, Matrix2};
 #[cfg(feature = "ndarray")]
 use ndarray::Array2;
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 // Test conditions.
 static X_ROW: &[f64; 4] = &[2.0, 4.0, 6.0, 8.0];

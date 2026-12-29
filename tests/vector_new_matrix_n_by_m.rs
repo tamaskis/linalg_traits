@@ -5,7 +5,7 @@ use linalg_traits::{Mat, Matrix, Vector};
 use nalgebra::{DMatrix, DVector, SMatrix, SVector};
 #[cfg(feature = "ndarray")]
 use ndarray::{Array1, Array2};
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 const M: usize = 3;
 const N: usize = 2;

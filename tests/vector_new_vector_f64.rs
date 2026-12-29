@@ -5,7 +5,7 @@ use linalg_traits::Vector;
 use nalgebra::{DVector, SVector, dvector};
 #[cfg(feature = "ndarray")]
 use ndarray::{Array1, array};
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 #[test]
 fn test_vec() {

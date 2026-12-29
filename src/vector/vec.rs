@@ -51,7 +51,7 @@ impl<R: RealField> Vector<R> for Vec<R> {
     }
 
     fn get(&self, idx: usize) -> Option<&R> {
-        self.as_slice().get(idx)
+        <[R]>::get(self, idx)
     }
 
     fn add(&self, other: &Self) -> Self {
