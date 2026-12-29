@@ -5,7 +5,7 @@ use linalg_traits::Vector;
 use nalgebra::{DVector, SVector};
 #[cfg(feature = "ndarray")]
 use ndarray::Array1;
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 // Slice to use for all tests.
 const X: &[f64; 3] = &[1.0, 2.0, 3.0];

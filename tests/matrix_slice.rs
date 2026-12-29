@@ -5,7 +5,7 @@ use linalg_traits::{Mat, Matrix};
 use nalgebra::{DMatrix, SMatrix};
 #[cfg(feature = "ndarray")]
 use ndarray::Array2;
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 // Slices to use for all tests.
 const ROW_SLICE: &[f64; 6] = &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0];

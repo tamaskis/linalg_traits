@@ -63,7 +63,7 @@
 //! # {
 //! use linalg_traits::{RealField, Vector};
 //! use ndarray::{array, Array1};
-//! use numtest::*;
+//! use numtest::assert_arrays_equal;
 //!
 //! // Define the function for repeating the elements.
 //! fn repeat_elements<R: RealField, V: Vector<R>>(v: &V) -> V {
@@ -122,22 +122,19 @@
 //! should still use the APIs defined by [`ndarray`] (and not those defined by `linalg-traits`).
 
 // Linter setup.
-#![warn(missing_docs, warnings, clippy::all, clippy::pedantic, clippy::cargo)]
-#![allow(clippy::float_cmp)]
-// Duplicated versions of `equator`, `rand`, `glam`, and `windows-sys` come from `faer`'s internal
-// dependency tree, not from this crate's manifest, so this lint can't be fixed here.
-#![allow(clippy::multiple_crate_versions)]
+#![warn(missing_docs, clippy::all, clippy::pedantic, clippy::cargo)]
 #![deny(rustdoc::broken_intra_doc_links)]
+#![allow(clippy::multiple_crate_versions)]
 
 // Module declarations.
-pub(crate) mod matrix;
-pub(crate) mod mul_mat;
-pub(crate) mod mul_vec;
+mod matrix;
+mod mul_mat;
+mod mul_vec;
 pub mod real_field;
-pub(crate) mod row_vector;
-pub(crate) mod row_vector_mul_mat;
-pub(crate) mod vector;
-pub(crate) mod verification;
+mod row_vector;
+mod row_vector_mul_mat;
+mod vector;
+mod verification;
 
 // Hidden dependency re-exports used by exported macros.
 #[doc(hidden)]

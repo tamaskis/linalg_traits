@@ -5,7 +5,7 @@ use linalg_traits::Vector;
 use nalgebra::{DVector, Vector3};
 #[cfg(feature = "ndarray")]
 use ndarray::Array1;
-use numtest::*;
+use numtest::assert_arrays_equal;
 
 // Test conditions.
 static X: &[f64; 3] = &[1.0, 2.0, 3.0];

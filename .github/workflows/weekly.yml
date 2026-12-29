@@ -19,22 +19,23 @@ jobs:
         uses: actions/checkout@v4
       - name: Install nightly toolchain # Install nightly toolchain.
         run: rustup update nightly
-      - name: Get MSRV # Get the minimum supported Rust version from the crate's metadata.
+      - name: Get MSRV # Get the highest `rust-version` in the workspace (fails if none is specified).
         id: msrv
         run: |
-          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].rust_version')
+          version=$( cargo metadata --no-deps --format-version 1 \
+            | jq -er '[.packages[].rust_version | values] | max_by(split(".") | map(tonumber))' )
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Install MSRV # Install the minimum supported Rust version.
         run: rustup toolchain install "${{ steps.msrv.outputs.version }}"
-      - name: Lock minimal  # Generate new lock file using minimum allowed versions of dependencies.
+      - name: Lock minimal  # Generate new lock file using minimum allowed versions of direct dependencies.
         run: |
-          rm Cargo.lock
-          cargo +nightly generate-lockfile -Z minimal-versions
-      - name: Test minimal  # Test using the minimum supported Rust version and minimum allowed versions of dependencies.
+          rm -f Cargo.lock
+          cargo +nightly generate-lockfile -Z direct-minimal-versions
+      - name: Test minimal  # Test using the minimum supported Rust version and minimum allowed versions of direct dependencies.
         run: cargo +"${{ steps.msrv.outputs.version }}" test --workspace --locked --verbose --all-features
       - name: Lock latest # Generate new lock file using latest versions of dependencies.
         run: |
-          rm Cargo.lock
+          rm -f Cargo.lock
           cargo +nightly generate-lockfile
       - name: Test latest # Test using nightly Rust version and latest dependencies.
         run: cargo +nightly test --workspace --locked --verbose --all-features

@@ -1,21 +1,21 @@
 [package]
 name = "linalg-traits"
-version = "0.22.0"
+version = "0.23.0"
 authors = ["Tamas Kis"]
 edition = "2024"
-rust-version = "1.86"
+rust-version = "1.89"
 description = "Traits for generic linear algebra."
+keywords = ["linear-algebra", "traits", "matrix", "vector", "math"]
+categories = ["mathematics", "science"]
 documentation = "https://docs.rs/linalg-traits"
 repository = "https://github.com/tamaskis/linalg_traits"
 license = "MIT OR Apache-2.0"
-keywords = ["linear-algebra", "traits", "matrix", "vector", "math"]
-categories = ["mathematics", "science"]
 
 exclude = [".github/", ".vscode/", "book/", "example/", ".gitignore", "Cargo.lock"]
 
 [package.metadata.docs.rs]
+all-features = true
 rustdoc-args = [ "--html-in-header", "src/docs-header.html" ]
-features = ["faer", "nalgebra", "ndarray"]
 
 [features]
 faer = ["dep:faer", "dep:faer-traits", "dep:num-traits"]
@@ -34,7 +34,7 @@ num-traits = { version = "0.2.19", optional = true }
 rustversion = "1.0.23"
 
 [dev-dependencies]
-numtest = "0.5.0"
+numtest = "0.8.0"
 
 [workspace]
 members = ["linalg_traits_example"]
