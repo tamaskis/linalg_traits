@@ -10,5 +10,5 @@ fn coth<T: RealField>(x: T) -> T {
 }
 
 fn main() {
-    assert_eq!(coth(1_f64), 1_f64.cosh() / 1_f64.sinh());
+    assert_eq!(coth(1_f64), 1_f64.tanh().recip());
 }
