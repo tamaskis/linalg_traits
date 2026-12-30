@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4a5b5d19.js";
+            window.path_to_searchindex_js = "searchindex-ad9c9401.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-062049a9.js"></script>
@@ -2399,7 +2399,7 @@ fn coth&lt;T: RealField&gt;(x: T) -&gt; T {
 }
 
 fn main() {
-    assert_eq!(coth(1_f64), 1_f64.cosh() / 1_f64.sinh());
+    assert_eq!(coth(1_f64), 1_f64.tanh().recip());
 }</code></pre>
 <h2 id="asinh-inverse-hyperbolic-sine"><a class="header" href="#asinh-inverse-hyperbolic-sine"><code>asinh</code> (inverse hyperbolic sine)</a></h2>
 <p>See <a href="https://docs.rs/linalg-traits/latest/linalg_traits/trait.RealField.html#method.asinh"><code>linalg_traits::RealField::asinh</code></a>.</p>
