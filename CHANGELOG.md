@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0
+
+1. Updated minimum supported Rust version from `1.89` to `1.90`.
+1. Updated `numtest` dev dependency from `0.8.0` to `0.9.0`.
+1. Excluded `.cargo/` from the published crate.
+1. Improved the accuracy of `RealField::{asec, acsc, asech, acoth}` (and `asecd` and `acscd`) for arguments near ±1.
+1. Fixed `RealField::coth` returning `NaN` for arguments with large magnitudes.
+
 ## 0.23.0
 
 1. Updated minimum supported Rust version from `1.86` to `1.89` (required by `nalgebra` `0.35.0`).

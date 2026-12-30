@@ -850,14 +850,46 @@ pub trait RealFieldBase: Base {
     #[must_use]
     #[inline]
     fn _acsc(self) -> Self {
-        self._recip()._asin()
+        // √(x² - 1), with the square roots kept separate so that the product does not overflow for
+        // large |x|.
+        let abs = self._abs();
+        let root = abs
+            ._sub(Self::_one())
+            ._sqrt()
+            ._mul(abs._add(Self::_one())._sqrt());
+
+        // More accurate than asin(1/x) near |x| = 1, where rounding 1/x is amplified.
+        //
+        // References:
+        //   * https://mathworld.wolfram.com/InverseCosecant.html
+        //   * https://mathworld.wolfram.com/InverseSecant.html
+        //     (identities in terms of √(x² - 1))
+        //   * What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg):
+        //     https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
+        //     (accuracy of (x - 1)(x + 1) compared to x² - 1)
+        Self::_one()._copysign(self)._atan2(root)
     }
 
     /// Computes the arcsecant of a number (return value is in radians).
     #[must_use]
     #[inline]
     fn _asec(self) -> Self {
-        self._recip()._acos()
+        // √(x² - 1), with the square roots kept separate so that the product does not overflow for
+        // large |x|.
+        let abs = self._abs();
+        let root = abs
+            ._sub(Self::_one())
+            ._sqrt()
+            ._mul(abs._add(Self::_one())._sqrt());
+
+        // More accurate than acos(1/x) near |x| = 1, where rounding 1/x is amplified.
+        //
+        // References:
+        //   * https://mathworld.wolfram.com/InverseSecant.html
+        //   * What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg):
+        //     https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
+        //     (accuracy of (x - 1)(x + 1) compared to x² - 1)
+        root._atan2(Self::_one()._copysign(self))
     }
 
     /// Computes the arccotangent of a number (return value is in radians).
@@ -1025,7 +1057,11 @@ pub trait RealFieldBase: Base {
     #[must_use]
     #[inline]
     fn _coth(self) -> Self {
-        self._cosh()._div(self._sinh())
+        // Unlike cosh(x) / sinh(x), this does not overflow to NaN for large |x|.
+        //
+        // References:
+        //   * https://mathworld.wolfram.com/HyperbolicCotangent.html
+        self._tanh()._recip()
     }
 
     /// Inverse hyperbolic sine function.
@@ -1069,14 +1105,34 @@ pub trait RealFieldBase: Base {
     #[must_use]
     #[inline]
     fn _asech(self) -> Self {
-        self._recip()._acosh()
+        // Offset from 1 of the acosh argument, t = 1/x - 1.
+        let t = Self::_one()._sub(self)._div(self);
+
+        // acosh(1 + t), written to avoid the cancellation in acosh(1/x) near x = 1.
+        //
+        // References:
+        //   * https://mathworld.wolfram.com/InverseHyperbolicSecant.html
+        //   * fdlibm e_acosh.c: https://www.netlib.org/fdlibm/e_acosh.c
+        //     (log1p form of acosh(x) near x = 1)
+        t._add(t._sqrt()._mul(t._add(Self::_from_f64(2.0))._sqrt()))
+            ._ln_1p()
     }
 
     /// Inverse hyperbolic cotangent function.
     #[must_use]
     #[inline]
     fn _acoth(self) -> Self {
-        self._recip()._atanh()
+        // More accurate than atanh(1/x) near |x| = 1, where rounding 1/x is amplified.
+        //
+        // References:
+        //   * https://mathworld.wolfram.com/InverseHyperbolicCotangent.html
+        //   * fdlibm e_atanh.c: https://www.netlib.org/fdlibm/e_atanh.c
+        //     (log1p form of atanh(x))
+        Self::_from_f64(2.0)
+            ._div(self._abs()._sub(Self::_one()))
+            ._ln_1p()
+            ._mul(Self::_from_f64(0.5))
+            ._copysign(self)
     }
 
     // ---------
@@ -1429,6 +1485,7 @@ pub trait RealFieldBase: Base {
 #[allow(clippy::used_underscore_items)]
 mod tests {
     use super::RealFieldBase;
+    use numtest::*;
     use std::num::FpCategory;
 
     fn assert_close(actual: f64, expected: f64) {
@@ -1910,6 +1967,70 @@ mod tests {
     #[test]
     fn test_acoth() {
         assert_close(2.0_f64._acoth(), 0.5_f64.atanh());
+    }
+
+    // Reference values in the `near_one` tests below were computed with 200-bit arithmetic (mpmath)
+    // for the `trig` crate. The arguments are exactly representable, so these tests detect the
+    // accuracy loss near |x| = 1 that comes from rounding 1/x.
+
+    /// Assert that two values are equal to within a relative tolerance of a few ulps.
+    fn assert_close_relative(actual: f64, expected: f64) {
+        assert_equal_to_atol!(actual / expected, 1.0, 4.0 * f64::EPSILON);
+    }
+
+    #[test]
+    fn test_acsc_near_one() {
+        let e = 3.0 * 2.0_f64.powi(-29);
+        assert_close_relative((1.0 + e)._acsc(), 1.570_690_610_803_47);
+        assert_close_relative((-1.0 - e)._acsc(), -1.570_690_610_803_47);
+    }
+
+    #[test]
+    fn test_asec_near_one() {
+        let e = 3.0 * 2.0_f64.powi(-29);
+        assert_close_relative((1.0 + e)._asec(), 0.000_105_715_991_426_765_88);
+        assert_close_relative((-1.0 - e)._asec(), 3.141_486_937_598_366_5);
+    }
+
+    #[test]
+    fn test_asech_near_one() {
+        assert_close_relative(
+            (1.0 - 3.0 * 2.0_f64.powi(-29))._asech(),
+            0.000_105_715_991_919_044_34,
+        );
+    }
+
+    #[test]
+    fn test_acoth_near_one() {
+        let e = 3.0 * 2.0_f64.powi(-29);
+        assert_close_relative((1.0 + e)._acoth(), 9.847_901_565_462_11);
+        assert_close_relative((-1.0 - e)._acoth(), -9.847_901_565_462_11);
+    }
+
+    #[test]
+    fn test_coth_large_argument() {
+        assert_eq!(1000.0_f64._coth(), 1.0);
+        assert_eq!((-1000.0_f64)._coth(), -1.0);
+    }
+
+    #[test]
+    fn test_inverse_edge_cases() {
+        assert_eq!(1.0_f64._asec(), 0.0);
+        assert_close((-1.0_f64)._asec(), std::f64::consts::PI);
+        assert_close(f64::INFINITY._asec(), std::f64::consts::FRAC_PI_2);
+        assert_close(f64::MAX._asec(), std::f64::consts::FRAC_PI_2);
+        assert_close(1.0_f64._acsc(), std::f64::consts::FRAC_PI_2);
+        assert_eq!(f64::INFINITY._acsc(), 0.0);
+        assert_eq!(1.0_f64._asech(), 0.0);
+        assert_eq!(0.0_f64._asech(), f64::INFINITY);
+        assert_eq!(1.0_f64._acoth(), f64::INFINITY);
+        assert_eq!((-1.0_f64)._acoth(), f64::NEG_INFINITY);
+        assert_eq!(f64::INFINITY._acoth(), 0.0);
+        assert!(0.5_f64._asec().is_nan());
+        assert!(0.5_f64._acsc().is_nan());
+        assert!(1.5_f64._asech().is_nan());
+        assert!((-0.5_f64)._asech().is_nan());
+        assert!(0.5_f64._acoth().is_nan());
     }
 
     #[test]
